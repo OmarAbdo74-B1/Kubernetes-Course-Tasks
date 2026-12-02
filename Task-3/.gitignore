@@ -1,0 +1,8 @@
+values-local.yaml
+secret.yaml
+*.key
+*.pem
+*.crt
+*.sql
+kubeconfig*
+!webapp-stack/templates/secret.yaml

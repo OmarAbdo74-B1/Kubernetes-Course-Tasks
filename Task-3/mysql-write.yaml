@@ -1,0 +1,116 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql-write
+  namespace: webapp-stack
+  labels:
+    app: mysql-write
+spec:
+  serviceName: mysql-write-headless
+  replicas: 1
+  updateStrategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: mysql-write
+  template:
+    metadata:
+      labels:
+        app: mysql-write
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: mysql-write
+          image: webapp-mysql:task3
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: root-password
+            - name: APP_DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: app-user
+            - name: APP_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: app-password
+            - name: APP_DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: webapp-config
+                  key: MYSQL_DATABASE
+
+            - name: MYSQL_ROLE
+              value: "source"
+            - name: MYSQL_REPL_USER
+              value: "repl"
+            - name: MYSQL_REPL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: replication-password   
+          startupProbe:
+            exec:
+              command: ["mysqladmin", "ping", "-h", "127.0.0.1"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            exec:
+              command: ["mysqladmin", "ping", "-h", "127.0.0.1"]
+            periodSeconds: 5
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["mysqladmin", "ping", "-h", "127.0.0.1"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+  volumeClaimTemplates:
+    - metadata:
+        name: mysql-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 2Gi
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-write-headless
+  namespace: webapp-stack
+spec:
+  clusterIP: None
+  selector:
+    app: mysql-write
+  ports:
+    - port: 3306
+      targetPort: 3306
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-write
+  namespace: webapp-stack
+spec:
+  type: ClusterIP
+  selector:
+    app: mysql-write
+  ports:
+    - port: 3306
+      targetPort: 3306

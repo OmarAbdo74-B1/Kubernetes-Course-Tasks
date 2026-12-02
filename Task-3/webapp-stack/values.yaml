@@ -1,0 +1,64 @@
+app:
+  replicaCount: 2
+  title: "hello in MLOPS MENA COMMUNITY"
+  environment: dev
+
+  image:
+    repository: webapp-api
+    tag: task3
+    pullPolicy: IfNotPresent
+
+  containerPort: 8000
+  servicePort: 80
+
+mysql:
+  writeHost: mysql-write
+  readHost: mysql-read
+  image:
+    repository: webapp-mysql
+    tag: task3
+    pullPolicy: IfNotPresent
+
+  port: 3306
+  database: webapp
+
+  write:
+    replicaCount: 1
+
+  read:
+    replicaCount: 2
+
+  auth:
+    username: webapp
+    password: ""
+    rootPassword: ""
+    replicationUser: repl
+    replicationPassword: ""
+
+  storage:
+    storageClassName: local-path
+    size: 2Gi
+    accessMode: ReadWriteOnce
+
+  probes:
+    startup:
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 60
+
+    readiness:
+      periodSeconds: 5
+      timeoutSeconds: 5
+      failureThreshold: 3
+
+    liveness:
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 3
+
+ingress:
+  enabled: true
+  className: nginx
+
+networkPolicy:
+  enabled: true
