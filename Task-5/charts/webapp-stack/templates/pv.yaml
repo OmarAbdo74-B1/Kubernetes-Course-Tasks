@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mysql-pv
+spec:
+  capacity:
+    storage: {{ .Values.mysql.storage.size }}
+
+  accessModes:
+    - {{ .Values.mysql.storage.accessMode }}
+
+  persistentVolumeReclaimPolicy: {{ .Values.mysql.storage.reclaimPolicy }}
+
+  storageClassName: {{ .Values.mysql.storage.storageClassName | quote }}
+
+  hostPath:
+    path: {{ .Values.mysql.storage.hostPath | quote }}
+    type: DirectoryOrCreate
+
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - {{ .Values.mysql.storage.nodeName | quote }}
