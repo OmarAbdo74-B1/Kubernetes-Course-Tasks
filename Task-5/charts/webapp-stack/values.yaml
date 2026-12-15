@@ -1,0 +1,70 @@
+app:
+  replicaCount: 2
+  title: "hello in MLOPS MENA COMMUNITY"
+  environment: dev
+  pdb:
+    minAvailable: 1
+  image:
+    repository: omarabdo4/webapp-api
+    tag: task3
+    pullPolicy: IfNotPresent
+
+  containerPort: 8000
+  servicePort: 80
+  readinessPath: /health
+
+mysql:
+  writeHost: mysql-write
+  readHost: mysql-read
+  image:
+    repository: webapp-mysql
+    tag: task3
+    pullPolicy: IfNotPresent
+
+  port: 3306
+  database: webapp
+
+  write:
+    replicaCount: 1
+
+  read:
+    replicaCount: 2
+
+  auth:
+    createSecret: false
+    username: webapp
+    password: ""
+    rootPassword: ""
+    replicationUser: repl
+    replicationPassword: ""
+
+  storage:
+    storageClassName: ""
+    size: 2Gi
+    accessMode: ReadWriteOnce
+    hostPath: /data/webapp-mysql
+    nodeName: k3d-task3-agent-1
+    reclaimPolicy: Retain
+
+  probes:
+    startup:
+      periodSeconds: 5
+      timeoutSeconds: 5
+      failureThreshold: 36
+
+    readiness:
+      periodSeconds: 5
+      timeoutSeconds: 5
+      failureThreshold: 3
+
+    liveness:
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 3
+
+ingress:
+  enabled: true
+  className: traefik
+
+networkPolicy:
+  enabled: true
