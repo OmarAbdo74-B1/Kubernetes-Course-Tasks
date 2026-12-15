@@ -51,5 +51,18 @@ This repository contains my implementations of the course assignments. The diagr
 
 ---
 
+<div align="center">
+<a href="Task-5/"><img src="assets/task-5.svg" alt="Task 5" width="600"/></a>
+
+### Health Checks — Rolling Releases & GitOps with Argo CD
+
+<img src="https://raw.githubusercontent.com/MLOpsMENACommunity/Kubernetes-Course-Tasks/master/task-session-5/images/architecture.png" alt="Original course architecture" width="850"/>
+
+[My implementation](Task-5/) · [GitOps repository](https://github.com/OmarAbdo74-B1/webapp-gitops)
+
+</div>
+
+---
+
 ## Credits
 Original assignments and architecture diagrams: [MLOps MENA Community](https://github.com/MLOpsMENACommunity/Kubernetes-Course-Tasks). Diagrams are linked directly from the course repository and remain unchanged.
