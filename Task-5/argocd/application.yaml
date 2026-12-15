@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: webapp
+  namespace: argocd
+
+spec:
+  project: webapp-project
+
+  source:
+    repoURL: https://github.com/OmarAbdo74-B1/webapp-gitops.git
+    targetRevision: main
+    path: charts/webapp-stack
+    helm:
+      releaseName:  webapp
+      valueFiles:
+        - ../../environments/dev/values.yaml
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: webapp-stack  
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

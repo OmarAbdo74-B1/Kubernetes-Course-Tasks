@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+
+metadata:
+  name: webapp-project
+  namespace: argocd
+
+spec:
+  description: Webapp GitOps Project
+
+  sourceRepos:
+    - https://github.com/OmarAbdo74-B1/webapp-gitops.git
+
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: webapp-stack
+
+  clusterResourceWhitelist:
+    - group: ""
+      kind: PersistentVolume
+
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
